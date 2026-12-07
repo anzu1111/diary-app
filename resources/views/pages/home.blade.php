@@ -1,10 +1,15 @@
 @extends('layouts.app')
 @section('content')
 
-<div class="min-h-screen">
+<div class="min-h-screen" x-data="{ searchOpen: false }">
     <div class="pl-3">
-        <x-lucide-search class="w-6 h-6 stroke-[1.0]"/>
+        <button type="button" @click="searchOpen = true">
+            <x-lucide-search class="w-6 h-6 stroke-[1.0]"/>
+        </button>
     </div>
+
+    <x-ui.search-modal />
+
     <div class="mt-[48px] flex flex-col gap-8">
         <a href="{{ route('detail',1) }}">
             <x-ui.diary-card />
