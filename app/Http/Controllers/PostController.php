@@ -98,4 +98,5 @@ class PostController extends Controller
         
         return redirect(route('home'));
     }
+
 }
