@@ -99,4 +99,39 @@ class PostController extends Controller
         return redirect(route('home'));
     }
 
+
+    public function index(Request $request)
+    {
+        $validated = $request->validate([[
+            'keyword' => ['nullable', 'string', 'max:255'],
+            'emotion' => ['nullable', 'string', 'max:50'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
+        ]]);
+
+        $query = Post::query()
+            ->where('user_id', auth()->id())
+            ->with('tags');
+
+        if(!empty($validated['keyword'])){
+            $query->where(
+                'content','like','%',$validated['keyword'] . '%'
+            );
+        }
+
+        if (!empty($validated['emotion'])){
+            $query->where('emotion',$validated['emotion']);
+        }
+
+        if (!empty($validated['tags'])){
+            $query->whereHas('tags',function ($q) use ($validated) {
+                $q->whereIn('name',$validated['tags']);
+            });
+        }
+
+        $posts = $query->latest()->get();
+
+        return view('pages.home', compact('posts'));
+    }
+
 }

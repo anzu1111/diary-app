@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\PostController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/auth/login', function () {
@@ -21,9 +22,9 @@ Route::middleware('guest')->group(function () {
         ->name('registeration');
 });
 
-Route::get('/home', function () {
-    return view('pages/home');
-})->name('home');
+Route::get('/home', [PostController::class, 'index']) 
+    ->middleware('auth')
+    ->name('home');
 
 Route::get('/calendar', [CalendarController::class, 'index'])
     ->name('calendar');

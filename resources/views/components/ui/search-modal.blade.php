@@ -18,8 +18,8 @@
 <div
     x-data="{
         tags: @js($defaultTags),
-        selectedTags: [],
-        weather: null,
+        selectedTags: @js(request('tags',[])),
+        emotion: @js(request('emotion','')),
 
         toggleTag(tag) {
             if (this.selectedTags.includes(tag)) {
@@ -73,61 +73,100 @@
             </button>
         </div>
 
-        <div class="mb-6">
-            <label class="text-[14px]">キーワードで絞り込む</label>
-            <div class="relative mt-2">
-                <input placeholder="キーワード" name="keyword" 
-                class="w-full h-[50px] rounded-[10px] bg-white px-4 pr-10 font-semibold border-none outline-none">
-            </div>
-        </div>
+        <form action="{{ route('home') }}" method="GET">
 
-        <div class="mb-6">
-            <label class="text-[14px]">心の空模様</label>
-            <div class="mt-2 flex gap-2">
-                <button class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-none outline-none flex items-center justify-center">
-                    <x-lucide-sun class="w-7 h-7 stroke-[1.0] text-[#D35A0E]"/>
-                </button>
-                <button class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-none outline-none flex items-center justify-center">
-                    <x-lucide-cloud-rain class="w-7 h-7 stroke-[1.0] text-[#09438F]"/>
-                </button>
-                <button class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-none outline-none flex items-center justify-center">
-                    <x-lucide-cloud class="w-7 h-7 stroke-[1.0] text-[#706E6E]"/>
-                </button>
-                <button class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-none outline-none flex items-center justify-center">
-                    <x-lucide-cloud-lightning class="w-7 h-7 stroke-[1.0] text-[#D7AB0F]"/>
-                </button> 
+            <div class="mb-6">
+                <label class="text-[14px]">キーワードで絞り込む</label>
+                <div class="relative mt-2">
+                    <input type="text" placeholder="キーワード" name="keyword" 
+                    value="{{ request('keyword') }}"
+                    class="w-full h-[50px] rounded-[10px] bg-white px-4 pr-10 font-semibold border-none outline-none">
+                </div>
             </div>
-        </div>
 
-        <div class="mb-12">
-            <label class="text-[14px]">タグ</label>
-            <div class="grid grid-cols-4 gap-x-2 gap-y-[18px]">
-            <template x-for="tag in tags" x-bind:key="tag">
-                <button
-                    type="button"
-                    x-on:click="toggleTag(tag)"
-                    x-bind:class="{
-                        '!bg-primary': selectedTags.includes(tag)
-                    }"
-                    class="
-                        flex h-[46px] w-full
-                        items-center justify-center
-                        rounded-[30px]
-                        bg-white
-                        text-[14px] font-semibold text-text
-                        transition-colors duration-200
-                    "
+            <div class="mb-6">
+                <label class="text-[14px]">心の空模様</label>
+                <input type="hidden" name="emotion" :value="emotion">
+                <div class="mt-2 flex gap-2">
+                    <button 
+                        type="button"
+                        @click="emotion = emotion == 'sun' ? '' : 'sun'"
+                        :style="{
+                            borderColor: emotion === 'sun' ? '#D35A0E' : '#FFFFFF'
+                        }"
+                        class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-2 outline-none flex items-center justify-center">
+                        <x-lucide-sun class="w-7 h-7 stroke-[1.0] text-[#D35A0E]"/>
+                    </button>
+
+                    <button 
+                        type="button"
+                        @click="emotion = emotion == 'rain' ? '' : 'rain'"
+                        :style="{
+                            borderColor: emotion === 'rain' ? '#D35A0E' : '#FFFFFF'
+                        }"                   
+                        class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-2 outline-none flex items-center justify-center">
+                        <x-lucide-cloud-rain class="w-7 h-7 stroke-[1.0] text-[#09438F]"/>
+                    </button>
+
+                    <button 
+                        type="button"
+                        @click="emotion = emotion == 'cloud' ? '' : 'cloud'"
+                        :style="{
+                            borderColor: emotion === 'cloud' ? '#D35A0E' : '#FFFFFF'
+                        }"           
+                        class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-2 outline-none flex items-center justify-center">
+                        <x-lucide-cloud class="w-7 h-7 stroke-[1.0] text-[#706E6E]"/>
+                    </button>
+
+                    <button 
+                        type="button"
+                        @click="emotion = emotion == 'lightning' ? '' : 'lightning'"
+                        :style="{
+                            borderColor: emotion === 'lightning' ? '#D35A0E' : '#FFFFFF'
+                        }"                    
+                        class="flex-1 h-[72px] rounded-[10px] bg-white font-semibold border-2 outline-none flex items-center justify-center">
+                        <x-lucide-cloud-lightning class="w-7 h-7 stroke-[1.0] text-[#D7AB0F]"/>
+                    </button> 
+
+                </div>
+            </div>
+
+            <div class="mb-12">
+                <label class="text-[14px]">タグ</label>
+
+                <template x-for="tag in selectedTags" :key="tag">
+                    <input type="hidden" name="tags[]" :value="tag">
+                </template>
+
+                <div class="grid grid-cols-4 gap-x-2 gap-y-[18px]">
+                    <template x-for="tag in tags" :key="tag">
+                        <button
+                            type="button"
+                            @click="toggleTag(tag)"
+                            :class="selectedTags.includes(tag) ? '!bg-primary' : ''"
+                            class="
+                                flex h-[54px] w-full
+                                items-center justify-center
+                                rounded-[30px]
+                                bg-white
+                                text-[16px] font-semibold text-text
+                                transition-colors duration-200
+                            "
+                        >
+                            <span x-text="tag"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <div>
+                <button 
+                    type="submit" 
+                    class="w-full rounded-[30px] bg-primary py-3 text-[16px] font-semibold text-text"
                 >
-                    <span x-text="tag"></span>
+                    絞り込み
                 </button>
-            </template>
             </div>
-        </div>
-
-        <div>
-            <button type="button" class="w-full rounded-[30px] bg-primary py-3 text-[16px] font-semibold text-text">
-                絞り込み
-            </button>
-        </div>
+        </form>
     </div>
 </div>
